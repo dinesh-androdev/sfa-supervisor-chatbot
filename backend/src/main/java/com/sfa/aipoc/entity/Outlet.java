@@ -24,9 +24,13 @@ public class Outlet {
     @JoinColumn(name = "route_id", nullable = false)
     private Route route;
 
+    @Column(nullable = false)
+    private boolean isActive = true;
+
     public Outlet(String name, String type, Route route) {
         this.name = name;
         this.type = type;
         this.route = route;
+        this.isActive = true;
     }
 }

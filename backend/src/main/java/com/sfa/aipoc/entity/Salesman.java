@@ -17,12 +17,11 @@ public class Salesman {
     @Column(nullable = false)
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "route_id", nullable = false)
-    private Route route;
+    @Column(nullable = false)
+    private boolean isActive = true;
 
-    public Salesman(String name, Route route) {
+    public Salesman(String name) {
         this.name = name;
-        this.route = route;
+        this.isActive = true;
     }
 }

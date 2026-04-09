@@ -17,20 +17,18 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "FROM Order o GROUP BY o.outlet.id, o.outlet.name, o.outlet.type, o.outlet.route.name")
     List<Object[]> findOutletOrderSummary();
 
-    @Query("SELECT o.salesman.id, o.salesman.name, o.salesman.route.name, " +
-           "COUNT(o.id), SUM(o.totalAmount) " +
-           "FROM Order o GROUP BY o.salesman.id, o.salesman.name, o.salesman.route.name")
+    @Query("SELECT o.salesman.id, o.salesman.name, COUNT(o.id), SUM(o.totalAmount) " +
+           "FROM Order o GROUP BY o.salesman.id, o.salesman.name")
     List<Object[]> findSalesmanPerformanceSummary();
 
     @Query("SELECT o.outlet.route.id, o.outlet.route.name, SUM(o.totalAmount), COUNT(o.id) " +
            "FROM Order o GROUP BY o.outlet.route.id, o.outlet.route.name")
     List<Object[]> findRouteRevenueSummary();
 
-    @Query("SELECT o.orderDate, o.salesman.name, o.salesman.route.name, " +
-           "COUNT(o.id), SUM(o.totalAmount) " +
+    @Query("SELECT o.orderDate, o.salesman.id, o.salesman.name, COUNT(o.id), SUM(o.totalAmount) " +
            "FROM Order o " +
            "WHERE o.orderDate BETWEEN :startDate AND :endDate " +
-           "GROUP BY o.orderDate, o.salesman.id, o.salesman.name, o.salesman.route.name " +
+           "GROUP BY o.orderDate, o.salesman.id, o.salesman.name " +
            "ORDER BY o.orderDate DESC, o.salesman.name")
     List<Object[]> findDailySalesmanSales(@Param("startDate") LocalDate startDate,
                                            @Param("endDate") LocalDate endDate);
@@ -52,4 +50,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "ORDER BY o.orderDate DESC, o.outlet.name")
     List<Object[]> findDailyOutletSales(@Param("startDate") LocalDate startDate,
                                          @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT o.salesman.id, o.salesman.name, SUM(o.totalAmount) " +
+           "FROM Order o " +
+           "WHERE o.orderDate >= :startDate " +
+           "GROUP BY o.salesman.id, o.salesman.name " +
+           "ORDER BY o.salesman.name")
+    List<Object[]> findSalesmanRevenueSince(@Param("startDate") LocalDate startDate);
 }

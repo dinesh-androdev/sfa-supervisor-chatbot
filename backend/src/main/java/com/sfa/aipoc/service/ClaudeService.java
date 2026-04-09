@@ -41,6 +41,10 @@ public class ClaudeService {
                 - Daily route sales: orders and revenue per route per day (last 30 days)
                 - Daily outlet sales: orders and revenue per outlet per day (last 30 days)
                 - Daily product sales: quantity sold and revenue per product per day (last 30 days)
+                - Visit compliance: total visits vs order-generating visits per salesman (all-time); use conversion_rate_pct for efficiency
+                - Salesman targets: monthly target vs actual revenue with variance and achieved_pct for the current month
+                - Order status: each order carries a status (CONFIRMED = pending delivery, DELIVERED = completed)
+                - is_active flag on salesmen and outlets (false = inactive/closed — exclude from active performance comparisons)
                 - report_date: today's date — use this to resolve "today", "yesterday", "this week", "this month"
 
                 Answer the manager's question in 2-4 sentences in plain, clear English.
