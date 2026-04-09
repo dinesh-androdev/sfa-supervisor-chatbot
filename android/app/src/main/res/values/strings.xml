@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sales Intelligence</string>
+    <string name="hint_ask_question">Ask about your sales…</string>
+    <string name="label_suggested">Quick questions</string>
+    <string name="chip_question_1">Who has the highest revenue today?</string>
+    <string name="chip_question_2">Which outlets haven\'t ordered in 30 days?</string>
+    <string name="chip_question_3">Compare salesman performance this week</string>
+    <string name="chip_question_4">Which route is underperforming?</string>
+    <string name="label_thinking">Thinking…</string>
+    <string name="label_clear_chat">Clear chat</string>
+    <string name="content_desc_send">Send message</string>
+    <string name="content_desc_suggestions">Show suggestions</string>
+</resources>

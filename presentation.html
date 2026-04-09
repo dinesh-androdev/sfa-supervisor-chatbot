@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Sales Intelligence</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0F0F1A;
+    color: #fff;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 36px 40px 16px;
+  }
+
+  .header h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a78bfa 0%, #38bdf8 50%, #2dd4bf 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  .header .subtitle {
+    font-size: 1.1rem;
+    color: #a0a0c0;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+
+  /* ── Main content area ── */
+  .content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 260px 1fr;
+    gap: 28px;
+    padding: 10px 48px 16px;
+    align-items: center;
+  }
+
+  /* ── Problem / Solution panels ── */
+  .panel {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 28px 28px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .panel-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .panel-label.before { color: #f87171; }
+  .panel-label.after  { color: #34d399; }
+
+  .panel h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #e2e8f0;
+  }
+
+  .panel ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel ul li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.97rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  .icon-before { color: #f87171; font-size: 1.1rem; margin-top: 1px; flex-shrink: 0; }
+  .icon-after  { color: #34d399; font-size: 1.1rem; margin-top: 1px; flex-shrink: 0; }
+
+  /* ── Phone mockup ── */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .phone {
+    width: 220px;
+    background: #1a1a2e;
+    border-radius: 30px;
+    border: 2px solid rgba(167,139,250,0.5);
+    box-shadow: 0 0 40px rgba(99,102,241,0.25), 0 20px 60px rgba(0,0,0,0.5);
+    padding: 14px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phone::before {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    margin: 0 auto 12px;
+  }
+
+  .phone-topbar {
+    background: #6750A4;
+    border-radius: 10px 10px 0 0;
+    padding: 8px 10px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+
+  .phone-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chat-bubble {
+    border-radius: 12px;
+    padding: 9px 11px;
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+
+  .bubble-question {
+    background: #ede7f6;
+    color: #3730a3;
+    border-bottom-right-radius: 2px;
+    align-self: flex-end;
+    max-width: 90%;
+    font-style: italic;
+  }
+
+  .bubble-answer {
+    background: #f0fdf9;
+    color: #134e4a;
+    border-left: 3px solid #00897B;
+    border-bottom-left-radius: 2px;
+    max-width: 95%;
+  }
+
+  .bubble-label {
+    font-size: 0.55rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #00897B;
+    margin-bottom: 3px;
+  }
+
+  .phone-demo-label {
+    font-size: 0.65rem;
+    color: #6366f1;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ── Bottom bar ── */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 48px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .footer-company {
+    font-size: 0.85rem;
+    color: #64748b;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-weight: 600;
+  }
+
+  .footer-center {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  .footer-center span {
+    background: linear-gradient(135deg, #a78bfa, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  .footer-tech {
+    font-size: 0.8rem;
+    color: #64748b;
+    text-align: right;
+    font-weight: 500;
+  }
+
+  /* ── Divider arrow ── */
+  .arrow-divider {
+    text-align: center;
+    font-size: 2rem;
+    background: linear-gradient(135deg, #f87171, #a78bfa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>AI-Powered Sales Intelligence</h1>
+  <div class="subtitle">Natural Language Queries for SFA Managers — Ask anything. Get instant answers.</div>
+</div>
+
+<!-- Main Content -->
+<div class="content">
+
+  <!-- Left: Problem -->
+  <div class="panel">
+    <div class="panel-label before">&#x26A0; The Problem</div>
+    <h2>Before</h2>
+    <ul>
+      <li>
+        <span class="icon-before">&#x2717;</span>
+        <span>Managers wait for IT to pull custom reports — insights arrive too late to act</span>
+      </li>
+      <li>
+        <span class="icon-before">&#x2717;</span>
+        <span>Static dashboards can't answer the specific question on your mind right now</span>
+      </li>
+      <li>
+        <span class="icon-before">&#x2717;</span>
+        <span>Sales opportunities are missed while data sits locked in spreadsheets and SQL</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Center: Phone Demo -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-topbar">SFA Manager AI</div>
+      <div class="phone-body">
+        <div class="chat-bubble bubble-question">
+          "Which outlets haven't ordered in 30 days?"
+        </div>
+        <div class="chat-bubble bubble-answer">
+          <div class="bubble-label">&#x2728; AI Answer</div>
+          3 outlets on the South Route — Metro Mart, City Kiosk, and Sun Pharmacy — have had no orders in the past 30 days. Consider prioritizing these on next week's route.
+        </div>
+      </div>
+    </div>
+    <div class="arrow-divider">&#x21C4;</div>
+    <div class="phone-demo-label">Live Demo</div>
+  </div>
+
+  <!-- Right: Solution -->
+  <div class="panel">
+    <div class="panel-label after">&#x2714; The Solution</div>
+    <h2>After</h2>
+    <ul>
+      <li>
+        <span class="icon-after">&#x2713;</span>
+        <span>Type any question in plain English — no SQL, no waiting, no IT ticket required</span>
+      </li>
+      <li>
+        <span class="icon-after">&#x2713;</span>
+        <span>Instant, specific answers sourced from live sales data across all routes and outlets</span>
+      </li>
+      <li>
+        <span class="icon-after">&#x2713;</span>
+        <span>Powered by <strong>Claude AI</strong> — zero model training, deployed in 2 days as a POC</span>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-company">[ YourCompany ]</div>
+  <div class="footer-center">Built with <span>Claude AI</span> &nbsp;·&nbsp; 2-Day POC</div>
+  <div class="footer-tech">Android + Spring Boot</div>
+</div>
+
+</body>
+</html>

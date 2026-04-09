@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFA Sales Intelligence Chatbot — Implementation Plan</title>
+<style>
+  :root {
+    --purple: #6750A4;
+    --purple-light: #EDE7F6;
+    --teal: #00897B;
+    --teal-light: #E0F2F1;
+    --surface: #FFFBFF;
+    --surface-alt: #F5F5F5;
+    --text: #1C1B1F;
+    --text-muted: #49454F;
+    --border: #E0E0E0;
+    --done: #2E7D32;
+    --pending: #B08D00;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--purple);
+    color: #fff;
+    padding: 32px 24px 24px;
+    text-align: center;
+  }
+  header h1 { font-size: 1.75rem; font-weight: 700; }
+  header p  { margin-top: 8px; opacity: .85; font-size: .95rem; }
+  .badge {
+    display: inline-block;
+    margin-top: 12px;
+    background: rgba(255,255,255,.2);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: .8rem;
+    letter-spacing: .5px;
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ── Section ── */
+  details {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    font-weight: 600;
+    font-size: 1rem;
+    background: var(--surface-alt);
+    user-select: none;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .arrow { transition: transform .2s; margin-left: auto; }
+  details[open] summary .arrow { transform: rotate(90deg); }
+  .section-body { padding: 16px 18px 20px; }
+
+  /* ── Phase badge ── */
+  .phase-num {
+    background: var(--purple);
+    color: #fff;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ── Status pills ── */
+  .pill {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: .72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+  }
+  .pill.done    { background: #E8F5E9; color: var(--done); }
+  .pill.pending { background: #FFF8E1; color: var(--pending); }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th {
+    text-align: left;
+    background: var(--purple-light);
+    color: var(--purple);
+    padding: 8px 12px;
+    font-weight: 600;
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--surface-alt); }
+
+  /* ── Code blocks ── */
+  pre {
+    background: #1E1E1E;
+    color: #D4D4D4;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: .82rem;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  code { font-family: 'Cascadia Code', 'Consolas', monospace; }
+  pre code { color: inherit; }
+  .kw { color: #569CD6; }
+  .str { color: #CE9178; }
+  .cm  { color: #6A9955; }
+
+  /* ── Architecture diagram ── */
+  .arch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+    font-size: .85rem;
+  }
+  .arch-box {
+    background: var(--purple-light);
+    border: 1.5px solid var(--purple);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 120px;
+    font-weight: 600;
+    color: var(--purple);
+  }
+  .arch-box.db  { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .arch-box.ai  { background: #FFF3E0; border-color: #E65100; color: #E65100; }
+  .arch-arrow   { font-size: 1.2rem; color: var(--text-muted); }
+
+  /* ── Chip list ── */
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip {
+    background: var(--purple-light);
+    color: var(--purple);
+    border: 1px solid rgba(103,80,164,.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: .82rem;
+    font-weight: 500;
+  }
+
+  /* ── Info callout ── */
+  .callout {
+    border-left: 4px solid var(--teal);
+    background: var(--teal-light);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-size: .88rem;
+    color: #004D40;
+  }
+  .callout.warn {
+    border-left-color: #E65100;
+    background: #FFF3E0;
+    color: #4E2600;
+  }
+
+  h3 { font-size: .95rem; margin: 14px 0 6px; color: var(--text); }
+  p  { margin: 6px 0; font-size: .9rem; color: var(--text-muted); }
+  ul { padding-left: 20px; font-size: .9rem; color: var(--text-muted); }
+  li { margin: 4px 0; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: .78rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SFA Sales Intelligence Chatbot</h1>
+  <p>Implementation plan for transforming the SFA AI POC into a full chatbot backed by Vanna AI + MySQL</p>
+  <span class="badge">Generated 2026-04-09</span>
+</header>
+
+<main>
+
+  <!-- ── Overview ── -->
+  <details open>
+    <summary>
+      <span class="phase-num">&#9432;</span>
+      Overview &amp; Architecture
+      <span class="arrow">&#9654;</span>
+    </summary>
+    <div class="section-body">
+      <p>The existing Spring Boot + Claude single-turn Q&amp;A app is being replaced by a proper
+         multi-turn <strong>Sales Intelligence Chatbot</strong>. Sales Managers can ask follow-up
+         questions and get contextual answers powered by Vanna AI (text-to-SQL) against a live
+         MySQL database.</p>
+
+      <h3>Architecture</h3>
+      <div class="arch">
+        <div class="arch-box">Android<br><small>Chat UI</small></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box">POST /api/chat<br><small>session_id + message</small></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box ai">Python FastAPI<br><small>port 8000</small></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box ai">Vanna AI<br><small>NL → SQL</small></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box db">MySQL<br><small>sfa_sales</small></div>
+      </div>
+      <div class="arch" style="justify-content:center; gap:6px; margin-top:-8px;">
+        <div style="width:100%;text-align:center; font-size:.8rem; color:var(--text-muted);">
+          SQL results + conversation history
+        </div>
+        <div class="arch-box ai">Claude Sonnet<br><small>formats answer</small></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box">{ answer, sql }<br><small>JSON response</small></div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-box">AI Bubble<br><small>in chat UI</small></div>
+      </div>
+
+      <h3>Technology Stack</h3>
+      <table>
+        <tr><th>Layer</th><th>Technology</th><th>Notes</th></tr>
+        <tr><td>Mobile</td><td>Android / Kotlin / Jetpack Compose</td><td>Retrofit, Material 3</td></tr>
+        <tr><td>Backend</td><td>Python FastAPI + Uvicorn</td><td>Port 8000, CORS open</td></tr>
+        <tr><td>Text-to-SQL</td><td>Vanna AI (ChromaDB vector store)</td><td>v1 API, local ChromaDB</td></tr>
+        <tr><td>LLM</td><td>Anthropic Claude Sonnet 4.6</td><td>SQL generation + answer formatting</td></tr>
+        <tr><td>Database</td><td>MySQL</td><td>Database: <code>sfa_sales</code></td></tr>
+      </table>
+    </div>
+  </details>
+
+  <!-- ── Phase 1: Backend ── -->
+  <details open>
+    <summary>
+      <span class="phase-num">1</span>
+      Phase 1 — Python Vanna AI Backend
+      <span class="pill done">Done</span>
+      <span class="arrow">&#9654;</span>
+    </summary>
+    <div class="section-body">
+      <p>New directory: <code>vanna_backend/</code> at the repo root. Replaces the Spring Boot backend entirely.</p>
+
+      <h3>Files Created</h3>
+      <table>
+        <tr><th>File</th><th>Purpose</th></tr>
+        <tr><td><code>requirements.txt</code></td><td>Python dependencies</td></tr>
+        <tr><td><code>.env.example</code></td><td>Environment variable template</td></tr>
+        <tr><td><code>vanna_client.py</code></td><td>Shared Vanna + MySQL factory (<code>get_vanna()</code>)</td></tr>
+        <tr><td><code>seed_db.py</code></td><td>Creates MySQL schema + seeds ~350 demo orders</td></tr>
+        <tr><td><code>train_vanna.py</code></td><td>Trains Vanna with DDL, docs, and 11 Q&amp;A pairs</td></tr>
+        <tr><td><code>server.py</code></td><td>FastAPI app — POST /api/chat endpoint</td></tr>
+      </table>
+
+      <h3>MySQL Schema</h3>
+      <table>
+        <tr><th>Table</th><th>Key Columns</th></tr>
+        <tr><td><code>route</code></td><td>id, name</td></tr>
+        <tr><td><code>salesman</code></td><td>id, name, route_id</td></tr>
+        <tr><td><code>outlet</code></td><td>id, name, type, route_id</td></tr>
+        <tr><td><code>product</code></td><td>id, name, category, unit_price</td></tr>
+        <tr><td><code>sales_order</code></td><td>id, outlet_id, salesman_id, order_date, total_amount</td></tr>
+        <tr><td><code>order_item</code></td><td>id, order_id, product_id, quantity, unit_price</td></tr>
+      </table>
+      <div class="callout">Table is named <strong>sales_order</strong> (not <em>order</em>) — <code>ORDER</code> is a reserved keyword in MySQL.</div>
+
+      <h3>API Contract</h3>
+      <pre><code><span class="cm">// Request — POST /api/chat</span>
+{
+  <span class="str">"session_id"</span>: <span class="str">"&lt;uuid-string&gt;"</span>,
+  <span class="str">"message"</span>:    <span class="str">"Who is the best salesman this week?"</span>
+}
+
+<span class="cm">// Response</span>
+{
+  <span class="str">"answer"</span>:        <span class="str">"David Lee on East Route leads with $3,240..."</span>,
+  <span class="str">"generated_sql"</span>: <span class="str">"SELECT s.name, SUM(so.total_amount) ..."</span>,
+  <span class="str">"session_id"</span>:    <span class="str">"&lt;uuid-string&gt;"</span>
+}</code></pre>
+
+      <h3>Multi-turn Sessions</h3>
+      <ul>
+        <li>In-memory dict keyed by <code>session_id</code></li>
+        <li>Last 10 conversation turns kept per session</li>
+        <li>Sessions expire after 30 minutes of inactivity</li>
+        <li>Claude receives SQL results + prior turns to form contextual answers</li>
+      </ul>
+
+      <h3>Setup Commands</h3>
+      <pre><code><span class="kw">cd</span> vanna_backend
+cp .env.example .env          <span class="cm"># fill in credentials</span>
+pip install -r requirements.txt
+python seed_db.py             <span class="cm"># create schema + seed data</span>
+python train_vanna.py         <span class="cm"># train Vanna</span>
+uvicorn server:app --host 0.0.0.0 --port 8000</code></pre>
+    </div>
+  </details>
+
+  <!-- ── Phase 2: Android ── -->
+  <details open>
+    <summary>
+      <span class="phase-num">2</span>
+      Phase 2 — Android Chat Bubble UI
+      <span class="pill done">Done</span>
+      <span class="arrow">&#9654;</span>
+    </summary>
+    <div class="section-body">
+      <h3>Files Modified</h3>
+      <table>
+        <tr><th>File</th><th>Change</th></tr>
+        <tr>
+          <td><code>model/QueryModels.kt</code></td>
+          <td>Added <code>ChatMessage</code>, <code>ChatRequest</code>, <code>ChatResponse</code>; removed old models</td>
+        </tr>
+        <tr>
+          <td><code>network/ApiService.kt</code></td>
+          <td>Endpoint changed from <code>POST api/ai/query</code> to <code>POST api/chat</code></td>
+        </tr>
+        <tr>
+          <td><code>network/RetrofitClient.kt</code></td>
+          <td>Base URL port changed from <code>8080</code> to <code>8000</code></td>
+        </tr>
+        <tr>
+          <td><code>ui/MainViewModel.kt</code></td>
+          <td>Replaced <code>UiState</code> with <code>List&lt;ChatMessage&gt;</code> StateFlow + session ID</td>
+        </tr>
+        <tr>
+          <td><code>ui/MainScreen.kt</code></td>
+          <td>Full rewrite — chat bubble UI with LazyColumn, chips, sticky input bar</td>
+        </tr>
+        <tr>
+          <td><code>res/values/strings.xml</code></td>
+          <td>Updated app name to "Sales Intelligence", new chip labels, removed old labels</td>
+        </tr>
+      </table>
+
+      <h3>Chat UI Layout</h3>
+      <pre><code>┌─────────────────────────────────┐
+│  Sales Intelligence    [🗑 Clear] │  ← TopAppBar (purple)
+├─────────────────────────────────┤
+│                                 │
+│  Welcome banner (when empty)    │
+│                                 │
+│     ╭─────────────────────╮     │
+│     │ Who is the best...  │[You]│  ← User bubble (purple, right)
+│     ╰─────────────────────╯     │
+│                    14:32        │
+│                                 │
+│[AI] ╭───────────────────────╮   │
+│     │▎David Lee on East...  │   │  ← AI bubble (grey + teal bar, left)
+│     ╰───────────────────────╯   │
+│     14:32                       │
+│                                 │
+│   ⏳ Thinking…  (when loading)  │
+│                                 │
+│[Top Revenue][Inactive][Compare] │  ← Suggestion chips (scrollable)
+├─────────────────────────────────┤
+│ 💡 ╭──────────────────────╮[→] │  ← Input bar (sticky)
+│    │ Ask about your sales… │    │
+│    ╰──────────────────────╯    │
+└─────────────────────────────────┘</code></pre>
+
+      <h3>Quick-Action Chips</h3>
+      <div class="chip-list">
+        <span class="chip">Who has the highest revenue today?</span>
+        <span class="chip">Which outlets haven't ordered in 30 days?</span>
+        <span class="chip">Compare salesman performance this week</span>
+        <span class="chip">Which route is underperforming?</span>
+      </div>
+      <p style="margin-top:8px;">Chips are shown above the input bar. After the first message they collapse — tap the 💡 icon to toggle them back.</p>
+    </div>
+  </details>
+
+  <!-- ── Phase 3: Multi-turn ── -->
+  <details open>
+    <summary>
+      <span class="phase-num">3</span>
+      Phase 3 — Multi-turn Conversation
+      <span class="pill done">Done</span>
+      <span class="arrow">&#9654;</span>
+    </summary>
+    <div class="section-body">
+      <p>Each message carries a <code>session_id</code> (UUID generated per app launch). The backend maintains
+         conversation history per session and passes it to Claude so follow-up questions like
+         <em>"What about last week?"</em> or <em>"Compare that to South Route"</em> are answered in context.</p>
+      <ul>
+        <li>Android: <code>MainViewModel</code> generates a UUID on creation and sends it with every request</li>
+        <li>Backend: <code>server.py</code> stores history in <code>_sessions</code> dict; TTL = 30 min</li>
+        <li>Claude receives last 10 turns (5 exchanges) as message history for context</li>
+        <li>If Vanna SQL generation fails, Claude still attempts to answer from conversation context alone</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ── Prerequisites ── -->
+  <details>
+    <summary>
+      <span class="phase-num">!</span>
+      Prerequisites &amp; Environment
+      <span class="arrow">&#9654;</span>
+    </summary>
+    <div class="section-body">
+      <div class="callout warn">
+        These must be in place before running the backend.
+      </div>
+      <h3>Required</h3>
+      <ul>
+        <li><strong>MySQL</strong> running locally — create database <code>sfa_sales</code></li>
+        <li><strong>Python 3.9+</strong> installed</li>
+        <li><strong>ANTHROPIC_API_KEY</strong> — same key as in <code>backend/src/main/resources/application.properties</code></li>
+      </ul>
+
+      <h3><code>.env</code> file (copy from <code>.env.example</code>)</h3>
+      <pre><code>ANTHROPIC_API_KEY=sk-ant-...
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_USER=root
+MYSQL_PASSWORD=your_mysql_password
+MYSQL_DATABASE=sfa_sales</code></pre>
+
+      <h3>Android emulator networking</h3>
+      <p>The app uses <code>http://10.0.2.2:8000/</code> — the Android emulator's alias for the host machine's localhost.
+         For a physical device, replace with the host machine's LAN IP in <code>RetrofitClient.kt</code>.</p>
+    </div>
+  </details>
+
+  <!-- ── Verification ── -->
+  <details>
+    <summary>
+      <span class="phase-num">&#10003;</span>
+      Verification Steps
+      <span class="arrow">&#9654;</span>
+    </summary>
+    <div class="section-body">
+      <h3>1. Backend smoke test</h3>
+      <pre><code>curl -s -X POST http://localhost:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"session_id":"test1","message":"Who is the best salesman?"}' | python -m json.tool</code></pre>
+
+      <h3>2. Multi-turn test</h3>
+      <pre><code>curl -s -X POST http://localhost:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"session_id":"test1","message":"What about the South Route?"}' | python -m json.tool</code></pre>
+
+      <h3>3. Health check</h3>
+      <pre><code>curl http://localhost:8000/health
+<span class="cm"># Expected: {"status":"ok"}</span></code></pre>
+
+      <h3>4. Android</h3>
+      <pre><code>cd android
+./gradlew assembleDebug &amp;&amp; ./gradlew installDebug</code></pre>
+      <ul>
+        <li>App opens with welcome banner and 4 suggestion chips</li>
+        <li>Tap "Who has the highest revenue today?" → user bubble appears → typing indicator → AI bubble</li>
+        <li>Type a follow-up → AI answers in context</li>
+        <li>Tap 🗑 icon to clear chat and reset</li>
+        <li>Tap 💡 icon to toggle suggestion chips</li>
+      </ul>
+    </div>
+  </details>
+
+</main>
+
+<footer>
+  SFA Sales Intelligence Chatbot &mdash; Implementation Plan &mdash; Generated 2026-04-09
+</footer>
+
+<script>
+  // All sections open by default; script is a no-op placeholder for future interactivity
+</script>
+
+</body>
+</html>

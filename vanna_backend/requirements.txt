@@ -1,0 +1,6 @@
+vanna[anthropic,mysql,chromadb]
+fastapi
+uvicorn[standard]
+PyMySQL
+python-dotenv
+anthropic
