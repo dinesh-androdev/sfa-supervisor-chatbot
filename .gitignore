@@ -44,7 +44,7 @@ secrets.yml
 node_modules
 /.kotlin/
 
-backend/src/main/resources/application.properties
+
 **/.env
 **/.env.*
 !**/.env.example
